@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tools Jungle - Global AI Tools Directory</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#0a0a0a;color:#fff;min-height:100vh}
+.header{background:#0d1f0d;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #2d5a2d;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:8px}
+.logo h1{color:#7fff00;font-size:20px;font-weight:bold}
+.search-bar{padding:8px 15px;border-radius:20px;border:1px solid #2d5a2d;background:#1a3a1a;color:#fff;font-size:13px;width:200px}
+.nav-btns{display:flex;gap:8px}
+.nav-btn{padding:7px 14px;border-radius:20px;border:1px solid #7fff00;background:transparent;color:#7fff00;font-size:12px;cursor:pointer}
+.nav-btn.premium{background:#7fff00;color:#000;font-weight:bold}
+.categories{display:flex;gap:8px;padding:12px 20px;overflow-x:auto;background:#0d1f0d;border-bottom:1px solid #1a3a1a}
+.cat-btn{padding:7px 14px;border-radius:20px;border:1px solid #2d5a2d;background:transparent;color:#7fff00;cursor:pointer;white-space:nowrap;font-size:12px;flex-shrink:0}
+.cat-btn.active{background:#7fff00;color:#000;font-weight:bold}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;padding:16px}
+.tool-card{background:#0d1f0d;border:1px solid #1a3a1a;border-radius:12px;padding:14px;cursor:pointer;transition:0.2s}
+.tool-card:hover{border-color:#7fff00;transform:translateY(-2px)}
+.tool-icon{font-size:28px;margin-bottom:8px}
+.tool-name{color:#7fff00;font-size:13px;font-weight:bold;margin-bottom:3px}
+.tool-cat{color:#666;font-size:10px;margin-bottom:6px;text-transform:uppercase}
+.badge{padding:2px 8px;border-radius:8px;font-size:10px;font-weight:bold;display:inline-block}
+.free{background:#1a4a1a;color:#7fff00}
+.paid{background:#4a1a1a;color:#ff6b6b}
+.freemium{background:#3a3a1a;color:#ffd700}
+.tool-price{color:#888;font-size:11px;margin-top:5px}
+.pk-badge{color:#00ff88;font-size:10px}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:200;overflow-y:auto}
+.modal{background:#0d1f0d;border:1px solid #2d5a2d;border-radius:16px;margin:20px auto;max-width:500px;padding:24px;position:relative}
+.modal-close{position:absolute;top:12px;right:16px;background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+.modal-icon{font-size:48px;margin-bottom:12px}
+.modal-title{color:#7fff00;font-size:22px;font-weight:bold;margin-bottom:4px}
+.modal-maker{color:#888;font-size:12px;margin-bottom:12px}
+.modal-desc{color:#ccc;font-size:13px;line-height:1.6;margin-bottom:16px}
+.modal-section{margin-bottom:14px}
+.modal-section h3{color:#7fff00;font-size:13px;margin-bottom:8px;border-bottom:1px solid #1a3a1a;padding-bottom:4px}
+.plan-card{background:#0a0a0a;border:1px solid #1a3a1a;border-radius:8px;padding:10px;margin-bottom:8px}
+.plan-name{color:#fff;font-size:13px;font-weight:bold}
+.plan-price{color:#7fff00;font-size:16px;font-weight:bold}
+.plan-features{color:#888;font-size:11px;margin-top:4px;line-height:1.5}
+.visit-btn{display:block;width:100%;padding:12px;background:#7fff00;color:#000;border:none;border-radius:10px;font-size:14px;font-weight:bold;cursor:pointer;text-align:center;text-decoration:none;margin-top:12px}
+.pk-status{padding:8px 12px;border-radius:8px;font-size:12px;margin-bottom:12px}
+.pk-yes{background:#1a4a1a;color:#7fff00}
+.pk-no{background:#4a1a1a;color:#ff6b6b}
+.premium-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:300;overflow-y:auto}
+.premium-box{background:#0d1f0d;border:2px solid #7fff00;border-radius:16px;margin:30px auto;max-width:420px;padding:24px}
+.premium-title{color:#7fff00;font-size:20px;font-weight:bold;text-align:center;margin-bottom:6px}
+.premium-sub{color:#888;font-size:12px;text-align:center;margin-bottom:20px}
+.premium-plan{border:1px solid #2d5a2d;border-radius:10px;padding:14px;margin-bottom:12px;cursor:pointer;transition:0.2s}
+.premium-plan:hover{border-color:#7fff00}
+.premium-plan.selected{border-color:#7fff00;background:#0a1a0a}
+.pp-name{color:#fff;font-size:14px;font-weight:bold}
+.pp-price{color:#7fff00;font-size:18px;font-weight:bold}
+.pp-pkr{color:#aaa;font-size:12px}
+.pp-features{color:#888;font-size:11px;margin-top:6px;line-height:1.6}
+.pay-btn{width:100%;padding:13px;background:#7fff00;color:#000;border:none;border-radius:10px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:8px}
+.payment-info{background:#0a0a0a;border:1px solid #2d5a2d;border-radius:10px;padding:14px;margin-top:12px;display:none}
+.pay-number{color:#7fff00;font-size:18px;font-weight:bold;text-align:center;letter-spacing:2px}
+.pay-name{color:#888;font-size:12px;text-align:center;margin-top:4px}
+.pay-instruction{color:#ccc;font-size:12px;margin-top:10px;line-height:1.6;text-align:center}
+.whatsapp-btn{display:block;width:100%;padding:11px;background:#25d366;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:bold;cursor:pointer;margin-top:10px;text-align:center;text-decoration:none}
+.footer{text-align:center;padding:20px;color:#444;font-size:11px;border-top:1px solid #1a3a1a;margin-top:20px}
+.stats-bar{display:flex;justify-content:center;gap:30px;padding:12px;background:#0d1f0d;border-bottom:1px solid #1a3a1a}
+.stat{text-align:center}
+.stat-num{color:#7fff00;font-size:16px;font-weight:bold}
+.stat-label{color:#666;font-size:10px}
+</style>
+</head><body>
+<div class="header">
+<div class="logo"><span style="font-size:22px">🌿</span><h1>Tools Jungle</h1></div>
+<input class="search-bar" type="text" placeholder="🔍 Search tools..." oninput="filterTools(this.value)">
+<div class="nav-btns">
+<button class="nav-btn premium" onclick="showPremium()">⭐ Premium</button>
+</div>
+</div>
+<div class="stats-bar">
+<div class="stat"><div class="stat-num">18+</div><div class="stat-label">AI Tools</div></div>
+<div class="stat"><div class="stat-num">8</div><div class="stat-label">Categories</div></div>
+<div class="stat"><div class="stat-num">🇵🇰</div><div class="stat-label">PK Verified</div></div>
+</div>
+<div class="categories">
+<button class="cat-btn active" onclick="filterCat('All',this)">🌍 All</button>
+<button class="cat-btn" onclick="filterCat('Video',this)">🎬 Video</button>
+<button class="cat-btn" onclick="filterCat('Writing',this)">✍️ Writing</button>
+<button class="cat-btn" onclick="filterCat('Image',this)">🎨 Image</button>
+<button class="cat-btn" onclick="filterCat('Coding',this)">💻 Coding</button>
+<button class="cat-btn" onclick="filterCat('Automation',this)">⚙️ Automation</button>
+<button class="cat-btn" onclick="filterCat('Agent',this)">🤖 AI Agents</button>
+<button class="cat-btn" onclick="filterCat('Audio',this)">🎵 Audio</button>
+</div>
+<div class="tools-grid" id="toolsGrid"></div>
+
+<!-- Tool Detail Modal -->
+<div class="modal-overlay" id="toolModal">
+<div class="modal">
+<button class="modal-close" onclick="closeModal()">✕</button>
+<div class="modal-icon" id="mIcon"></div>
+<div class="modal-title" id="mName"></div>
+<div class="modal-maker">Made by: <span id="mMaker"></span></div>
+<div class="modal-desc" id="mDesc"></div>
+<div class="pk-status" id="mPk"></div>
+<div class="modal-section">
+<h3>📦 Subscription Plans</h3>
+<div id="mPlans"></div>
+</div>
+<div class="modal-section">
+<h3>⚡ Key Features</h3>
+<div id="mFeatures" style="color:#ccc;font-size:12px;line-height:1.8"></div>
+</div>
+<a class="visit-btn" id="mLink" target="_blank">🚀 Visit Tool</a>
+</div>
+</div>
+
+<!-- Premium Modal -->
+<div class="premium-modal" id="premiumModal">
+<div class="premium-box">
+<button class="modal-close" onclick="closePremium()" style="position:absolute;top:12px;right:16px;background:none;border:none;color:#fff;font-size:22px;cursor:pointer">✕</button>
+<div class="premium-title">⭐ Tools Jungle Premium</div>
+<div class="premium-sub">Unlock all features & support Pakistan's #1 AI Directory</div>
+<div class="premium-plan" onclick="selectPlan(this,'Basic','Rs. 500/month')">
+<div class="pp-name">🌱 Basic Plan</div>
+<div class="pp-price">Rs. 500<span style="font-size:12px;color:#888">/month</span></div>
+<div class="pp-features">✓ All tools access<br>✓ No ads<br>✓ Tool comparison</div>
+</div>
+<div class="premium-plan" onclick="selectPlan(this,'Pro','Rs. 1,200/month')">
+<div class="pp-name">🔥 Pro Plan</div>
+<div class="pp-price">Rs. 1,200<span style="font-size:12px;color:#888">/month</span></div>
+<div class="pp-features">✓ Everything in Basic<br>✓ Early access new tools<br>✓ Weekly AI newsletter<br>✓ Priority support</div>
+</div>
+<button class="pay-btn" onclick="showPayment()">💳 Proceed to Payment</button>
+<div class="payment-info" id="paymentInfo">
+<div style="color:#888;font-size:11px;text-align:center;margin-bottom:8px">Send payment via EasyPaisa or JazzCash:</div>
+<div class="pay-number">0311-2347693</div>
+<div class="pay-name">Arsalan Gill</div>
+<div class="pay-instruction">Send the amount, take a screenshot and send it to our WhatsApp. Your account will be activated within 2 hours.</div>
+<a class="whatsapp-btn" href="https://wa.me/923112347693?text=Hi!%20I%20want%20to%20activate%20Tools%20Jungle%20Premium" target="_blank">📲 Send Screenshot on WhatsApp</a>
+</div>
+</div>
+</div>
+
+<div class="footer">🌿 Tools Jungle — Global AI Tools Directory | Made by Arsalan Patrus | Pakistan 🇵🇰</div><script>
+const tools=[
+{name:"ChatGPT",icon:"🤖",cat:"Agent",type:"freemium",maker:"OpenAI",link:"https://chat.openai.com",pk:true,
+desc:"World's most popular AI chatbot. Can write, code, analyze, answer questions and much more.",
+features:"✓ GPT-4o model\n✓ Image understanding\n✓ Code generation\n✓ Voice mode\n✓ Custom GPTs\n✓ Plugins",
+plans:[{name:"Free",price:"$0",pkr:"Rs. 0",features:"GPT-4o limited, basic features"},{name:"Plus",price:"$20/mo",pkr:"Rs. 5,600/mo",features:"GPT-4o full, DALL-E, Advanced Data"},{name:"Team",price:"$25/mo",pkr:"Rs. 7,000/mo",features:"Everything + team workspace"}]},
+{name:"Claude",icon:"🧠",cat:"Agent",type:"freemium",maker:"Anthropic",link:"https://claude.ai",pk:true,
+desc:"Advanced AI assistant by Anthropic. Best for long documents, coding, and nuanced writing.",
+features:"✓ 200K context window\n✓ Document analysis\n✓ Code generation\n✓ Artifacts feature\n✓ Projects",
+plans:[{name:"Free",price:"$0",pkr:"Rs. 0",features:"Claude Sonnet, limited messages"},{name:"Pro",price:"$20/mo",pkr:"Rs. 5,600/mo",features:"Claude Opus, priority access, 5x more usage"}]},
+{name:"Gemini",icon:"♊",cat:"Agent",type:"freemium",maker:"Google",link:"https://gemini.google.com",pk:true,
+desc:"Google's most capable AI. Integrated with Google Workspace and Search.",
+features:"✓ Google Search integration\n✓ Gmail & Docs access\n✓ Image generation\n✓ Code help\n✓ Multimodal",
+plans:[{name:"Free",price:"$0",pkr:"Rs. 0",features:"Gemini 1.5 Flash, basic usage"},{name:"Advanced",price:"$19.99/mo",pkr:"Rs. 5,600/mo",features:"Gemini Ultra, 1TB storage, Google One"}]},
+{name:"Runway ML",icon:"🎬",cat:"Video",type:"paid",maker:"Runway",link:"https://runwayml.com",pk:true,
+desc:"Professional AI video generation and editing platform used by Hollywood studios.",
+features:"✓ Text to video\n✓ Image to video\n✓ Video inpainting\n✓ Background removal\n✓ Motion tracking",
+plans:[{name:"Basic",price:"$12/mo",pkr:"Rs. 3,360/mo",features:"125 credits/month"},{name:"Standard",price:"$28/mo",pkr:"Rs. 7,840/mo",features:"625 credits/month"},{name:"Pro",price:"$76/mo",pkr:"Rs. 21,280/mo",features:"2250 credits/month"}]},
+{name:"HeyGen",icon:"📹",cat:"Video",type:"freemium",maker:"HeyGen Inc",link:"https://heygen.com",pk:true,
+desc:"Create professional AI avatar videos for marketing, training, and social media.",
+features:"✓ 100+ AI avatars\n✓ 40+ languages\n✓ Voice cloning\n✓ Custom avatars\n✓ Auto subtitles",
+plans:[{name:"Free",price:"$0",pkr:"Rs. 0",features:"1 credit/month, watermark"},{name:"Creator",price:"$29/mo",pkr:"Rs. 8,120/mo",features:"15 credits, no watermark"},{name:"Business",price:"$89/mo",pkr:"Rs. 24,920/mo",features:"30 credits, custom avatar"}]},
+{name:"Synthesia",icon:"🎥",cat:"Video",type:"paid",maker:"Synthesia",link:"https://synthesia.io",pk:true,
+desc:"AI video platform for creating training and corporate videos with avatars.",
+features:"✓ 230+ AI avatars\n✓ 120+ languages\n✓ Screen recorder\n✓ Brand kit\n✓ Analytics",
+plans:[{name:"Starter",price:"$22/mo",pkr:"Rs. 6,160/mo",features:"10 videos/month"},{name:"Creator",price:"$67/mo",pkr:"Rs. 18,760/mo",features:"30 videos/month"},{name:"Enterprise",price:"Custom",pkr:"Custom",features:"Unlimited videos"}]},
+{name:"Jasper AI",icon:"✍️",cat:"Writing",type:"paid",maker:"Jasper AI Inc",link:"https://jasper.ai",pk:true,
+desc:"Professional AI writing platform for marketing teams and content creators.",
+features:"✓ 50+ templates\n✓ Brand voice\n✓ SEO mode\n✓ Team collaboration\n✓ Plagiarism checker",
+plans:[{name:"Creator",price:"$39/mo",pkr:"Rs. 10,920/mo",features:"1 user, unlimited words"},{name:"Pro",price:"$59/mo",pkr:"Rs. 16,520/mo",features:"5 users, brand voice"},{name:"Business",price:"Custom",pkr:"Custom",features:"Unlimited seats"}]},
+{name:"Writesonic",icon:"📝",cat:"Writing",type:"freemium",maker:"Writesonic",link:"https://writesonic.com",pk:true,
+desc:"AI writing assistant for blogs, ads, emails and marketing copy.",
+features:"✓ GPT-4 powered\n✓ SEO optimizer\n✓ AI Article Writer\n✓ Chatbot builder\n✓ 100+ languages",
+plans:[{name:"Free",price:"$0",pkr:"Rs. 0",features:"10,000 words/month"},{name:"Individual",price:"$16/mo",pkr:"Rs. 4,480/mo",features:"Unlimited words, GPT-4"},{name:"Team",price:"$40/mo",pkr:"Rs. 11,200/mo",features:"3 users, all features"}]},
+{name:"Midjourney",icon:"🎨",cat:"Image",type:"paid",maker:"Midjourney Inc",link:"https://midjourney.com",pk:false,
+desc:"Most popular AI image generator. Creates stunning artistic and photorealistic images.",
+features:"✓ Photorealistic images\n✓ Artistic styles\n✓ Upscaling\n✓ Variations\n✓ Inpainting",
+plans:[{name:"Basic",price:"$10/mo",pkr:"Rs. 2,800/mo",features:"200 images/month"},{name:"Standard",price:"$30/mo",pkr:"Rs. 8,400/mo",features:"Unlimited relaxed"},{name:"Pro",price:"$60/mo",pkr:"Rs. 16,800/mo",features:"Stealth mode, fast hours"}]},
+{name:"DALL-E 3",icon:"🖼️",cat:"Image",type:"freemium",maker:"OpenAI",link:"https://openai.com/dall-e-3",pk:true,
+desc:"OpenAI's advanced image generation model integrated into ChatGPT.",
+features:"✓ Text to image\n✓ High accuracy\n✓ ChatGPT integrated\n✓ Safe content\n✓ Multiple styles",
+plans:[{name:"Via ChatGPT Free",price:"$0",pkr:"Rs. 0",features:"Limited generations"},{name:"Via ChatGPT Plus",price:"$20/mo",pkr:"Rs. 5,600/mo",features:"Unlimited generations"}]},
+{name:"Stable Diffusion",icon:"🌊",cat:"Image",type:"free",maker:"Stability AI",link:"https://stability.ai",pk:true,
+desc:"Open source AI image generator. Free to use and fully customizable.",
+features:"✓ Completely free\n✓ Open source\n✓ Local install\n✓ Custom models\n✓ ControlNet",
+plans:[{name:"Free",price:"$0",pkr:"Rs. 0",features:"Unlimited, self-hosted"},{name:"API",price:"$0.002/image",pkr:"Rs. 0.56/image",features:"Cloud API access"}]},
+{name:"GitHub Copilot",icon:"💻",cat:"Coding",type:"paid",maker:"GitHub/Microsoft",link:"https://github.com/copilot",pk:true,
+desc:"AI pair programmer that helps you write code faster in any IDE.",
+features:"✓ Code autocomplete\n✓ Chat in IDE\n✓ Pull request help\n✓ 12+ languages\n✓ VS Code, JetBrains",
+plans:[{name:"Individual",price:"$10/mo",pkr:"Rs. 2,800/mo",features:"Unlimited suggestions"},{name:"Business",price:"$19/mo",pkr:"Rs. 5,320/mo",features:"Team features, policy"}]},
+{name:"Cursor AI",icon:"⌨️",cat:"Coding",type:"freemium",maker:"Anysphere",link:"https://cursor.sh",pk:true,
+desc:"AI-powered code editor built on VS Code. Write, edit and debug with AI.",
+features:"✓ AI code generation\n✓ Codebase chat\n✓ Auto debugging\n✓ Multi-file edits\n✓ GPT-4 powered",
+plans:[{name:"Free",price:"$0",pkr:"Rs. 0",features:"2000 completions/month"},{name:"Pro",price:"$20/mo",pkr:"Rs. 5,600/mo",features:"Unlimited completions"},{name:"Business",price:"$40/mo",pkr:"Rs. 11,200/mo",features:"Team + admin controls"}]},
+{name:"n8n",icon:"⚙️",cat:"Automation",type:"freemium",maker:"n8n GmbH",link:"https://n8n.io",pk:true,
+desc:"Powerful workflow automation tool with 400+ integrations and AI capabilities.",
+features:"✓ 400+ integrations\n✓ AI agent builder\n✓ Self-hostable\n✓ Visual workflow\n✓ Custom code nodes",
+plans:[{name:"Free (Self-host)",price:"$0",pkr:"Rs. 0",features:"Unlimited, self-hosted"},{name:"Starter",price:"$20/mo",pkr:"Rs. 5,600/mo",features:"2,500 executions"},{name:"Pro",price:"$50/mo",pkr:"Rs. 14,000/mo",features:"10,000 executions"}]},
+{name:"Make.com",icon:"🔄",cat:"Automation",type:"freemium",maker:"Make",link:"https://make.com",pk:true,
+desc:"Visual automation platform connecting apps and automating workflows without code.",
+features:"✓ 1500+ apps\n✓ Visual builder\n✓ Error handling\n✓ Data transformation\n✓ Scheduling",
+plans:[{name:"Free",price:"$0",pkr:"Rs. 0",features:"1,000 ops/month"},{name:"Core",price:"$9/mo",pkr:"Rs. 2,520/mo",features:"10,000 ops/month"},{name:"Pro",price:"$16/mo",pkr:"Rs. 4,480/mo",features:"10,000 ops + priority"}]},
+{name:"ElevenLabs",icon:"🎵",cat:"Audio",type:"freemium",maker:"ElevenLabs",link:"https://elevenlabs.io",pk:true,
+desc:"Most realistic AI voice generation. Clone any voice or use 1000+ AI voices.",
+features:"✓ Voice cloning\n✓ 1000+ voices\n✓ 29 languages\n✓ Real-time TTS\n✓ API access",
+plans:[{name:"Free",price:"$0",pkr:"Rs. 0",features:"10,000 chars/month"},{name:"Starter",price:"$5/mo",pkr:"Rs. 1,400/mo",features:"30,000 chars/month"},{name:"Creator",price:"$22/mo",pkr:"Rs. 6,160/mo",features:"100,000 chars/month"}]},
+{name:"Suno AI",icon:"🎶",cat:"Audio",type:"freemium",maker:"Suno",link:"https://suno.ai",pk:true,
+desc:"Generate full songs with vocals, instruments and lyrics using AI.",
+features:"✓ Full song generation\n✓ Any genre\n✓ Custom lyrics\n✓ Instrumental mode\n✓ Commercial license",
+plans:[{name:"Free",price:"$0",pkr:"Rs. 0",features:"50 credits/day"},{name:"Pro",price:"$8/mo",pkr:"Rs. 2,240/mo",features:"2,500 credits/month"},{name:"Premier",price:"$24/mo",pkr:"Rs. 6,720/mo",features:"10,000 credits/month"}]},
+{name:"Copy.ai",icon:"📋",cat:"Writing",type:"freemium",maker:"Copy.ai",link:"https://copy.ai",pk:true,
+desc:"AI marketing copy generator for ads, emails, social media and sales content.",
+features:"✓ 90+ templates\n✓ Brand voice\n✓ Workflows\n✓ Team collab\n✓ CRM integrations",
+plans:[{name:"Free",price:"$0",pkr:"Rs. 0",features:"2,000 words/month"},{name:"Pro",price:"$49/mo",pkr:"Rs. 13,720/mo",features:"Unlimited words, 5 users"}]}
+];
+
+let currentCat="All";
+
+function renderTools(list){
+const grid=document.getElementById("toolsGrid");
+if(list.length===0){grid.innerHTML='<div style="text-align:center;color:#666;padding:40px;grid-column:1/-1">No tools found 🌿</div>';return;}
+grid.innerHTML=list.map(t=>`
+<div class="tool-card" onclick="openTool('${t.name}')">
+<div class="tool-icon">${t.icon}</div>
+<div class="tool-name">${t.name}</div>
+<div class="tool-cat">${t.cat}</div>
+<span class="badge ${t.type}">${t.type.toUpperCase()}</span>
+<div class="tool-price">${t.plans[0].price} ${t.pk?'<span class="pk-badge">🇵🇰 PK ✓</span>':'<span style="color:#ff6b6b;font-size:10px">🇵🇰 Limited</span>'}</div>
+</div>`).join("");
+}
+
+function openTool(name){
+const t=tools.find(x=>x.name===name);
+if(!t)return;
+document.getElementById("mIcon").textContent=t.icon;
+document.getElementById("mName").textContent=t.name;
+document.getElementById("mMaker").textContent=t.maker;
+document.getElementById("mDesc").textContent=t.desc;
+document.getElementById("mPk").className="pk-status "+(t.pk?"pk-yes":"pk-no");
+document.getElementById("mPk").textContent=t.pk?"🇵🇰 Available in Pakistan — SadaPay/Payoneer se pay kar sakte hain":"⚠️ Pakistan mein limited access — VPN ya Payoneer try karein";
+document.getElementById("mPlans").innerHTML=t.plans.map(p=>`
+<div class="plan-card">
+<div class="plan-name">${p.name}</div>
+<div class="plan-price">${p.price} <span style="color:#888;font-size:11px">(${p.pkr})</span></div>
+<div class="plan-features">${p.features}</div>
+</div>`).join("");
+document.getElementById("mFeatures").innerHTML=t.features.replace(/\n/g,"<br>");
+document.getElementById("mLink").href=t.link;
+document.getElementById("toolModal").style.display="block";
+document.body.style.overflow="hidden";
+}
+
+function closeModal(){
+document.getElementById("toolModal").style.display="none";
+document.body.style.overflow="auto";
+}
+
+function filterCat(cat,btn){
+currentCat=cat;
+document.querySelectorAll(".cat-btn").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+renderTools(cat==="All"?tools:tools.filter(t=>t.cat===cat));
+}
+
+function filterTools(val){
+const filtered=tools.filter(t=>
+t.name.toLowerCase().includes(val.toLowerCase())||
+t.cat.toLowerCase().includes(val.toLowerCase())||
+t.desc.toLowerCase().includes(val.toLowerCase())
+);
+renderTools(filtered);
+}
+
+function showPremium(){document.getElementById("premiumModal").style.display="block";}
+function closePremium(){document.getElementById("premiumModal").style.display="none";}
+
+let selectedPlanName="";
+function selectPlan(el,name,price){
+document.querySelectorAll(".premium-plan").forEach(p=>p.classList.remove("selected"));
+el.classList.add("selected");
+selectedPlanName=name+" - "+price;
+}
+
+function showPayment(){
+if(!selectedPlanName){alert("Please select a plan first!");return;}
+document.getElementById("paymentInfo").style.display="block";
+}
+
+window.onclick=function(e){
+if(e.target===document.getElementById("toolModal"))closeModal();
+if(e.target===document.getElementById("premiumModal"))closePremium();
+}
+
+renderTools(tools);
+</script>
+</body>
+</html>
